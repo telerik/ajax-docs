@@ -1,467 +1,109 @@
 ---
-title: Create a Customizable Date-Time Range Picker with Presets in UI for ASP.NET AJAX
-description: Learn how to combine a RadDateRangePicker, two RadDateTimePicker controls and a customizable popup footer to create a Date-Time Range Picker with presets.
+title: Create a Customizable Date-Time Range Picker with Presets in Kendo UI for jQuery
+description: Learn how to combine a Kendo UI for jQuery DateRangePicker, two DateTimePicker controls and a custom popup footer to create a Date-Time Range Picker with presets.
 type: how-to
-page_title: How to Create a Customizable Date-Time Range Picker with Presets in ASP.NET AJAX
-meta_title: Customizable Date-Time Range Picker with Presets in ASP.NET AJAX
+page_title: How to Create a Customizable Date-Time Range Picker with Presets in Kendo UI for jQuery
+meta_title: Customizable Date-Time Range Picker with Presets in Kendo UI for jQuery
 slug: daterangepicker-customizable-presets
-tags: asp.net ajax, datetime picker, date range picker, presets
+tags: kendo ui for jquery, daterangepicker, datetimepicker, presets
 res_type: kb
-ticketid: 1720852
+ticketid: 1720867
 ---
 
 ## Environment
 
 | Product | Version |
 | --- | --- |
-| UI for ASP.NET AJAX | 2026.3.812 |
+| Kendo UI for jQuery DateRangePicker and DateTimePicker | Current |
 
 ## Description
 
-The UI for ASP.NET AJAX suite does not include a single Date-Time Range Picker control that combines date ranges, time values and presets. You can build this functionality by composing the existing controls:
+Kendo UI for jQuery does not include a single Date-Time Range Picker widget that combines date ranges, time values and presets. You can build this functionality by composing the existing widgets:
 
-- Use a **RadDateRangePicker** with a two-month calendar for the date range.
-- Use the **FooterTemplate** of the embedded calendar to render the preset buttons and an **Update** button inside the popup.
-- Use two **RadDateTimePicker** controls for the final start and end date-time values.
-- Keep the selected range in a pending client-side state until the user selects **Update**.
+- Use the [DateRangePicker](https://docs.telerik.com/kendo-ui/api/javascript/ui/daterangepicker) for the date range and its two calendars.
+- Add the preset buttons and the **Update** button to the DateRangePicker popup.
+- Use two [DateTimePicker](https://docs.telerik.com/kendo-ui/api/javascript/ui/datetimepicker) widgets for the final start and end date-time values.
+- Keep the selected range in a pending state until the user selects **Update**.
 
-This approach lets you customize the preset list and the range calculations without modifying the Telerik controls.
+The following implementation keeps the popup open when a preset is selected. The calendar selection changes immediately, while the two final date-time values change only after the user confirms the range.
+
+This knowledge base article also answers the following questions:
+
+- How do I create a Date-Time Range Picker with presets in Kendo UI for jQuery?
+- How do I add customizable preset ranges to a DateRangePicker popup?
+- How do I apply a pending range to two DateTimePicker widgets?
 
 ## Solution
 
-### 1. Add the controls to the page
+### 1. Add the HTML markup
 
-The following markup creates the date range picker, places the presets and the Update button in the calendar popup, and adds the two date-time outputs.
+Create a container for the DateRangePicker, a summary of the applied range, and the two final date-time outputs.
 
-The `onmousedown` and `onclick` handlers prevent preset clicks from being treated as clicks outside the popup. As a result, selecting a preset changes the calendar selection but keeps the popup open.
-
-````ASP.NET
-<%@ Register TagPrefix="telerik" Namespace="Telerik.Web.UI" Assembly="Telerik.Web.UI" %>
-
-<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="Server">
-    <script src="scripts.js" type="text/javascript"></script>
-</asp:Content>
-
-<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceholder1" runat="Server">
-    <telerik:RadCodeBlock runat="server">
-        <script type="text/javascript">
-            function pageLoad() {
-                demo.initialize(
-                    $find("<%= RadDateRangePicker1.ClientID %>"),
-                    $find("<%= RadDateTimePicker1.ClientID %>"),
-                    $find("<%= RadDateTimePicker2.ClientID %>"),
-                    "<%= RangeSummary.ClientID %>");
-            }
-        </script>
-    </telerik:RadCodeBlock>
+```HTML
+<div class="range-picker-demo">
+    <h1>Custom date-time range picker</h1>
+    <p>
+        Choose a range or preset, then select Update to apply it to the final date-time values.
+    </p>
 
     <div class="range-picker-summary" aria-live="polite">
-        <span>Selected range</span>
-        <asp:Label ID="RangeSummary" runat="server" />
+        <strong>Selected range</strong>
+        <span id="summary"></span>
     </div>
 
-    <telerik:RadDateRangePicker RenderMode="Lightweight" ID="RadDateRangePicker1" runat="server"
-        Width="100%" ShowPopupOnFocus="true">
-        <Calendar MultiViewColumns="2" MultiViewRows="1" EnableKeyboardNavigation="true">
-            <FooterTemplate>
-                <div class="range-picker-popup-footer">
-                    <div class="range-picker-popup-presets" aria-labelledby="presets-heading">
-                        <h3 id="presets-heading">Presets</h3>
-                        <div class="range-picker-preset-list">
-                            <button type="button" class="range-preset" data-range="today"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Today</button>
-                            <button type="button" class="range-preset" data-range="yesterday"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Yesterday</button>
-                            <button type="button" class="range-preset" data-range="last7"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Last 7 days</button>
-                            <button type="button" class="range-preset" data-range="last14"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Last 14 days</button>
-                            <button type="button" class="range-preset" data-range="last30"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Last 30 days</button>
-                            <button type="button" class="range-preset" data-range="thisWeek"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">This week</button>
-                            <button type="button" class="range-preset" data-range="lastWeek"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Last week</button>
-                            <button type="button" class="range-preset" data-range="thisMonth"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">This month</button>
-                            <button type="button" class="range-preset" data-range="lastMonth"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Last month</button>
-                            <button type="button" class="range-preset" data-range="nextMonth"
-                                aria-pressed="false"
-                                onmousedown="return demo.keepPopupOpen(event);"
-                                onclick="return demo.selectPreset(this, event);">Next month</button>
-                        </div>
-                    </div>
-                    <div class="range-picker-actions">
-                        <button type="button" class="range-update"
-                            onclick="return demo.applyRange();">Update</button>
-                        <span>Apply the selected calendar range to the date-time outputs.</span>
-                    </div>
-                </div>
-            </FooterTemplate>
-        </Calendar>
-        <StartDatePicker DateInput-Label="Date range start" Width="100%" />
-        <EndDatePicker DateInput-Label="Date range end" Width="100%" />
-        <ClientEvents OnDateSelected="demo.onRangeDateSelected" />
-    </telerik:RadDateRangePicker>
+    <div id="range"></div>
 
     <div class="range-picker-outputs">
         <div>
-            <span>Start</span>
-            <telerik:RadDateTimePicker RenderMode="Lightweight" ID="RadDateTimePicker1" runat="server"
-                Width="100%" ShowPopupOnFocus="true">
-                <DateInput DateFormat="M/d/yyyy h:mm tt" DisplayDateFormat="M/d/yyyy h:mm tt" />
-                <ClientEvents OnDateSelected="demo.onStartDateTimeSelected" />
-            </telerik:RadDateTimePicker>
+            <label for="start">Start</label>
+            <input id="start">
         </div>
         <div>
-            <span>End</span>
-            <telerik:RadDateTimePicker RenderMode="Lightweight" ID="RadDateTimePicker2" runat="server"
-                Width="100%" ShowPopupOnFocus="true">
-                <DateInput DateFormat="M/d/yyyy h:mm tt" DisplayDateFormat="M/d/yyyy h:mm tt" />
-                <ClientEvents OnDateSelected="demo.onEndDateTimeSelected" />
-            </telerik:RadDateTimePicker>
+            <label for="end">End</label>
+            <input id="end">
         </div>
     </div>
-</asp:Content>
-````
+</div>
+```
 
-### 2. Set the initial range on the server
+The `DateRangePicker` popup and the two `DateTimePicker` widgets are initialized in the JavaScript code in the next section. The following CSS is optional, but gives the popup footer and output fields a usable layout.
 
-The following code initializes the range to the last seven calendar days. The end DateTimePicker receives the end of the current day, while the calendar itself works with date-only values.
-
-````C#
-using System;
-
-public partial class CustomDateTimeRangePicker : System.Web.UI.Page
-{
-    protected void Page_Load(object sender, EventArgs e)
-    {
-        if (!IsPostBack)
-        {
-            DateTime startDate = DateTime.Today.AddDays(-6);
-            DateTime endDate = DateTime.Today;
-
-            RadDateRangePicker1.RangeSelectionStartDate = startDate;
-            RadDateRangePicker1.RangeSelectionEndDate = endDate;
-            RadDateTimePicker1.SelectedDate = startDate;
-            RadDateTimePicker2.SelectedDate = endDate.AddDays(1).AddMinutes(-1);
-        }
-    }
+```CSS
+.range-picker-demo {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 24px;
+    font-family: Arial, sans-serif;
+    color: #333;
 }
-````
 
-### 3. Add the client-side range and preset logic
+.range-picker-summary {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    margin: 16px 0;
+    border: 1px solid #ddd;
+    background: #fafafa;
+}
 
-The script below keeps two states:
+.range-picker-outputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 22px;
+}
 
-- The calendar selection, which is updated immediately when the user chooses a preset or selects dates manually.
-- The final DateTimePicker values, which are updated only after the user selects **Update**.
+.range-picker-outputs label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
 
-The `pendingUseDayBounds` flag makes preset ranges use 12:00 AM for the start and 11:59 PM for the end. Manual calendar changes retain the time values already selected in the DateTimePicker controls.
+.range-picker-outputs input {
+    width: 100%;
+    box-sizing: border-box;
+}
 
-Save the following code in the `scripts.js` file referenced by the page:
-
-````JavaScript
-(function (window) {
-    var rangePicker;
-    var startDateTimePicker;
-    var endDateTimePicker;
-    var rangeSummary;
-    var pendingStartDate;
-    var pendingEndDate;
-    var pendingUseDayBounds;
-    var suppressRangeDateSelected;
-
-    function cloneDate(date) {
-        return new Date(date.getTime());
-    }
-
-    function startOfDay(date) {
-        var result = cloneDate(date);
-        result.setHours(0, 0, 0, 0);
-        return result;
-    }
-
-    function endOfDay(date) {
-        var result = startOfDay(date);
-        result.setHours(23, 59, 0, 0);
-        return result;
-    }
-
-    function startOfWeek(date) {
-        var result = startOfDay(date);
-        result.setDate(result.getDate() - result.getDay());
-        return result;
-    }
-
-    function endOfWeek(date) {
-        var result = startOfWeek(date);
-        result.setDate(result.getDate() + 6);
-        return endOfDay(result);
-    }
-
-    function startOfMonth(date) {
-        return new Date(date.getFullYear(), date.getMonth(), 1);
-    }
-
-    function endOfMonth(date) {
-        return endOfDay(new Date(date.getFullYear(), date.getMonth() + 1, 0));
-    }
-
-    function dateOnly(date) {
-        return startOfDay(date);
-    }
-
-    function formatDate(date) {
-        return date.toLocaleString(undefined, {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit"
-        });
-    }
-
-    function getPresetRange(key) {
-        var today = startOfDay(new Date());
-        var weekStart = startOfWeek(today);
-
-        switch (key) {
-        case "today":
-            return { start: today, end: endOfDay(today) };
-        case "yesterday":
-            var yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-            return { start: startOfDay(yesterday), end: endOfDay(yesterday) };
-        case "last7":
-            return {
-                start: startOfDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6)),
-                end: endOfDay(today)
-            };
-        case "last14":
-            return {
-                start: startOfDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 13)),
-                end: endOfDay(today)
-            };
-        case "last30":
-            return {
-                start: startOfDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29)),
-                end: endOfDay(today)
-            };
-        case "thisWeek":
-            return { start: weekStart, end: endOfWeek(today) };
-        case "lastWeek":
-            return {
-                start: startOfDay(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() - 7)),
-                end: endOfDay(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() - 1))
-            };
-        case "thisMonth":
-            return {
-                start: startOfMonth(today),
-                end: endOfMonth(today)
-            };
-        case "lastMonth":
-            var lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-            return {
-                start: startOfMonth(lastMonth),
-                end: endOfMonth(lastMonth)
-            };
-        case "nextMonth":
-            var nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-            return {
-                start: startOfMonth(nextMonth),
-                end: endOfMonth(nextMonth)
-            };
-        default:
-            return null;
-        }
-    }
-
-    function setDateTimePickerDate(picker, date, useDayBounds, isEnd) {
-        var result = dateOnly(date);
-        var currentDate = picker.get_selectedDate();
-
-        if (useDayBounds) {
-            result = isEnd ? endOfDay(date) : startOfDay(date);
-        } else if (currentDate) {
-            result.setHours(
-                currentDate.getHours(),
-                currentDate.getMinutes(),
-                currentDate.getSeconds(),
-                currentDate.getMilliseconds());
-        } else if (isEnd) {
-            result = endOfDay(date);
-        }
-
-        picker.set_selectedDate(result);
-    }
-
-    function updateSummary() {
-        if (!rangeSummary) {
-            return;
-        }
-
-        var startDate = startDateTimePicker.get_selectedDate();
-        var endDate = endDateTimePicker.get_selectedDate();
-
-        rangeSummary.innerHTML = startDate && endDate
-            ? formatDate(startDate) + " - " + formatDate(endDate)
-            : "Select a start and end date";
-    }
-
-    function setRangeSelection(startDate, endDate) {
-        suppressRangeDateSelected = true;
-        rangePicker.set_rangeSelectionStartDate(dateOnly(startDate));
-        rangePicker.set_rangeSelectionEndDate(dateOnly(endDate));
-        suppressRangeDateSelected = false;
-    }
-
-    function setPendingRange(startDate, endDate, useDayBounds) {
-        pendingStartDate = startDate ? cloneDate(startDate) : null;
-        pendingEndDate = endDate ? cloneDate(endDate) : null;
-        pendingUseDayBounds = useDayBounds;
-    }
-
-    function setPendingRangeFromPicker(useDayBounds) {
-        setPendingRange(
-            rangePicker.get_rangeSelectionStartDate(),
-            rangePicker.get_rangeSelectionEndDate(),
-            useDayBounds);
-    }
-
-    function setActivePreset(button) {
-        var buttons = document.querySelectorAll(".range-preset");
-
-        for (var i = 0; i < buttons.length; i++) {
-            buttons[i].setAttribute("aria-pressed", buttons[i] === button ? "true" : "false");
-        }
-    }
-
-    function reopenPopup() {
-        window.setTimeout(function () {
-            if (rangePicker && !rangePicker.isPopupVisible()) {
-                rangePicker.showPopup();
-            }
-        }, 0);
-    }
-
-    window.demo = window.demo || {};
-
-    window.demo.initialize = function (range, start, end, summaryId) {
-        rangePicker = range;
-        startDateTimePicker = start;
-        endDateTimePicker = end;
-        rangeSummary = document.getElementById(summaryId);
-        pendingStartDate = null;
-        pendingEndDate = null;
-        pendingUseDayBounds = false;
-        suppressRangeDateSelected = false;
-        updateSummary();
-    };
-
-    window.demo.keepPopupOpen = function (event) {
-        if (event) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
-        return false;
-    };
-
-    window.demo.selectPreset = function (button, event) {
-        var range = getPresetRange(button.getAttribute("data-range"));
-        var popupWasVisible = rangePicker.isPopupVisible();
-
-        if (event) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
-        if (range) {
-            setRangeSelection(range.start, range.end);
-            setPendingRange(range.start, range.end, true);
-            setActivePreset(button);
-
-            if (popupWasVisible) {
-                reopenPopup();
-            }
-        }
-
-        return false;
-    };
-
-    window.demo.applyRange = function () {
-        var startDate = pendingStartDate || rangePicker.get_rangeSelectionStartDate();
-        var endDate = pendingEndDate || rangePicker.get_rangeSelectionEndDate();
-
-        if (!startDate || !endDate) {
-            return false;
-        }
-
-        setDateTimePickerDate(startDateTimePicker, startDate, pendingUseDayBounds, false);
-        setDateTimePickerDate(endDateTimePicker, endDate, pendingUseDayBounds, true);
-        updateSummary();
-        rangePicker.hidePopup();
-
-        return false;
-    };
-
-    window.demo.onRangeDateSelected = function () {
-        if (suppressRangeDateSelected) {
-            return;
-        }
-
-        setPendingRangeFromPicker(false);
-        setActivePreset(null);
-    };
-
-    window.demo.onStartDateTimeSelected = function (sender) {
-        var selectedDate = sender.get_selectedDate();
-
-        if (selectedDate) {
-            rangePicker.set_rangeSelectionStartDate(dateOnly(selectedDate));
-            setPendingRangeFromPicker(false);
-        }
-
-        updateSummary();
-    };
-
-    window.demo.onEndDateTimeSelected = function (sender) {
-        var selectedDate = sender.get_selectedDate();
-
-        if (selectedDate) {
-            rangePicker.set_rangeSelectionEndDate(dateOnly(selectedDate));
-            setPendingRangeFromPicker(false);
-        }
-
-        updateSummary();
-    };
-})(window);
-````
-
-### 4. Add optional styling
-
-The following CSS gives the calendar footer a two-column layout and makes the preset list responsive.
-
-````CSS
 .range-picker-popup-footer {
     display: grid;
     grid-template-columns: 1fr 190px;
@@ -470,6 +112,11 @@ The following CSS gives the calendar footer a two-column layout and makes the pr
     border-top: 1px solid #ddd;
     background: #fff;
     box-sizing: border-box;
+}
+
+.range-picker-popup-footer h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
 }
 
 .range-picker-preset-list {
@@ -512,58 +159,383 @@ The following CSS gives the calendar footer a two-column layout and makes the pr
 }
 
 @media (max-width: 760px) {
-    .range-picker-popup-footer {
+    .range-picker-popup-footer,
+    .range-picker-outputs {
         grid-template-columns: 1fr;
     }
 }
-````
+```
+
+### 2. Initialize the widgets and define the presets
+
+The script waits for the Kendo UI and jQuery globals, initializes the two DateTimePicker widgets, and creates the DateRangePicker with `autoClose: false`.
+
+The `getPresetRange` function centralizes the date calculations. Presets use the start of the first day and the end of the last day in the range.
+
+```JavaScript
+(function (window) {
+    function initialize() {
+        if (!window.kendo || !window.jQuery) {
+            window.setTimeout(initialize, 50);
+            return;
+        }
+
+        var $ = window.jQuery;
+
+        $(function () {
+            var day = function (date) {
+                return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            };
+            var endDay = function (date) {
+                return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59);
+            };
+            var copy = function (date) {
+                return new Date(date.getTime());
+            };
+            var weekStart = function (date) {
+                var result = day(date);
+                result.setDate(result.getDate() - result.getDay());
+                return result;
+            };
+            var weekEnd = function (date) {
+                var result = weekStart(date);
+                result.setDate(result.getDate() + 6);
+                return endDay(result);
+            };
+            var monthStart = function (date) {
+                return new Date(date.getFullYear(), date.getMonth(), 1);
+            };
+            var monthEnd = function (date) {
+                return endDay(new Date(date.getFullYear(), date.getMonth() + 1, 0));
+            };
+            var withTime = function (date, time) {
+                return new Date(
+                    date.getFullYear(),
+                    date.getMonth(),
+                    date.getDate(),
+                    time.getHours(),
+                    time.getMinutes(),
+                    time.getSeconds(),
+                    time.getMilliseconds());
+            };
+            var format = function (date) {
+                return date.toLocaleString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit"
+                });
+            };
+            var getPresetRange = function (key) {
+                var today = day(new Date());
+                var currentWeekStart = weekStart(today);
+
+                switch (key) {
+                case "today":
+                    return { start: today, end: endDay(today) };
+                case "yesterday":
+                    var yesterday = new Date(
+                        today.getFullYear(),
+                        today.getMonth(),
+                        today.getDate() - 1);
+                    return { start: day(yesterday), end: endDay(yesterday) };
+                case "last7":
+                    return {
+                        start: new Date(
+                            today.getFullYear(),
+                            today.getMonth(),
+                            today.getDate() - 6),
+                        end: endDay(today)
+                    };
+                case "last14":
+                    return {
+                        start: new Date(
+                            today.getFullYear(),
+                            today.getMonth(),
+                            today.getDate() - 13),
+                        end: endDay(today)
+                    };
+                case "last30":
+                    return {
+                        start: new Date(
+                            today.getFullYear(),
+                            today.getMonth(),
+                            today.getDate() - 29),
+                        end: endDay(today)
+                    };
+                case "thisWeek":
+                    return { start: currentWeekStart, end: weekEnd(today) };
+                case "lastWeek":
+                    return {
+                        start: new Date(
+                            currentWeekStart.getFullYear(),
+                            currentWeekStart.getMonth(),
+                            currentWeekStart.getDate() - 7),
+                        end: new Date(
+                            currentWeekStart.getFullYear(),
+                            currentWeekStart.getMonth(),
+                            currentWeekStart.getDate() - 1,
+                            23,
+                            59)
+                    };
+                case "thisMonth":
+                    return { start: monthStart(today), end: monthEnd(today) };
+                case "lastMonth":
+                    var lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                    return {
+                        start: monthStart(lastMonth),
+                        end: monthEnd(lastMonth)
+                    };
+                case "nextMonth":
+                    var nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+                    return {
+                        start: monthStart(nextMonth),
+                        end: monthEnd(nextMonth)
+                    };
+                default:
+                    return null;
+                }
+            };
+
+            var today = day(new Date());
+            var initialStart = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate() - 6);
+            var initialEnd = endDay(today);
+            var startPicker = $("#start").kendoDateTimePicker({
+                format: "M/d/yyyy h:mm tt",
+                value: initialStart
+            }).data("kendoDateTimePicker");
+            var endPicker = $("#end").kendoDateTimePicker({
+                format: "M/d/yyyy h:mm tt",
+                value: initialEnd
+            }).data("kendoDateTimePicker");
+
+            var picker;
+            var pending = {
+                start: copy(initialStart),
+                end: copy(initialEnd),
+                bounds: false
+            };
+
+            var updateSummary = function () {
+                $("#summary").text(
+                    format(startPicker.value()) + " - " + format(endPicker.value()));
+            };
+
+            var setActivePreset = function (button) {
+                $(".range-preset").attr("aria-pressed", "false");
+                if (button) {
+                    $(button).attr("aria-pressed", "true");
+                }
+            };
+
+            var getPopup = function () {
+                return $(".k-calendar-container.k-popup:visible").first();
+            };
+```
+
+### 3. Add the presets and Update button to the popup
+
+The DateRangePicker does not provide a preset collection in its built-in popup. The `addFooter` function appends a custom footer to the visible calendar container when the popup opens.
+
+The `mousedown` handler prevents the DateRangePicker from interpreting a preset click as an outside click. The preset handler updates the calendar range and pending state, while the Update handler applies the pending range to the two DateTimePicker widgets.
+
+Add the following code after the `getPopup` function in the previous snippet:
+
+```JavaScript
+            var addFooter = function () {
+                var popup = getPopup();
+
+                if (!popup.length || popup.find(".range-picker-popup-footer").length) {
+                    return;
+                }
+
+                var presetButtons = [
+                    ["today", "Today"],
+                    ["yesterday", "Yesterday"],
+                    ["last7", "Last 7 days"],
+                    ["last14", "Last 14 days"],
+                    ["last30", "Last 30 days"],
+                    ["thisWeek", "This week"],
+                    ["lastWeek", "Last week"],
+                    ["thisMonth", "This month"],
+                    ["lastMonth", "Last month"],
+                    ["nextMonth", "Next month"]
+                ].map(function (item) {
+                    return "<button type=\"button\" class=\"range-preset\" " +
+                        "data-range=\"" + item[0] + "\" aria-pressed=\"false\">" +
+                        item[1] + "</button>";
+                }).join("");
+
+                var footer = $(
+                    "<div class=\"range-picker-popup-footer\">" +
+                        "<div><h2>Presets</h2>" +
+                        "<div class=\"range-picker-preset-list\">" +
+                        presetButtons +
+                        "</div></div>" +
+                        "<div><button type=\"button\" class=\"range-update\">" +
+                        "Update</button>" +
+                        "<span>Apply the pending range to the outputs.</span></div>" +
+                    "</div>"
+                ).appendTo(popup);
+
+                footer.on("mousedown.customRange", ".range-preset, .range-update", function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                });
+
+                footer.on("click.customRange", ".range-preset", function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var range = getPresetRange($(this).data("range"));
+                    picker.range({
+                        start: copy(range.start),
+                        end: copy(range.end)
+                    });
+                    pending = {
+                        start: copy(range.start),
+                        end: copy(range.end),
+                        bounds: true
+                    };
+                    setActivePreset(this);
+                    window.setTimeout(addFooter, 0);
+                });
+
+                footer.on("click.customRange", ".range-update", function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var startValue = startPicker.value() || new Date();
+                    var endValue = endPicker.value() || new Date(0, 0, 0, 23, 59);
+
+                    startPicker.value(
+                        pending.bounds
+                            ? day(pending.start)
+                            : withTime(pending.start, startValue));
+                    endPicker.value(
+                        pending.bounds
+                            ? endDay(pending.end)
+                            : withTime(pending.end, endValue));
+
+                    updateSummary();
+                    picker.close();
+                });
+            };
+```
+
+### 4. Initialize the DateRangePicker and synchronize manual changes
+
+Use the `open` and `change` events to add the footer whenever the popup is rendered or refreshed. The `change` handler also stores manual calendar selections as pending values.
+
+```JavaScript
+            picker = $("#range").kendoDateRangePicker({
+                autoClose: false,
+                range: {
+                    start: initialStart,
+                    end: initialEnd
+                },
+                open: function () {
+                    window.setTimeout(addFooter, 0);
+                },
+                change: function () {
+                    var range = this.range();
+
+                    if (range && range.start && range.end) {
+                        pending = {
+                            start: copy(range.start),
+                            end: copy(range.end),
+                            bounds: false
+                        };
+                        setActivePreset(null);
+                    }
+
+                    window.setTimeout(addFooter, 0);
+                }
+            }).data("kendoDateRangePicker");
+
+            startPicker.bind("change", function () {
+                var value = startPicker.value();
+                var range = picker.range() || {};
+
+                if (value) {
+                    picker.range({
+                        start: day(value),
+                        end: range.end || day(value)
+                    });
+                }
+
+                updateSummary();
+            });
+
+            endPicker.bind("change", function () {
+                var value = endPicker.value();
+                var range = picker.range() || {};
+
+                if (value) {
+                    picker.range({
+                        start: range.start || day(value),
+                        end: day(value)
+                    });
+                }
+
+                updateSummary();
+            });
+
+            updateSummary();
+        });
+    }
+
+    initialize();
+})(window);
+```
 
 ## How the solution works
 
-The `FooterTemplate` is rendered inside the calendar popup, so the preset buttons do not need to be moved in the DOM after the popup opens. Each preset has a `data-range` attribute. The value is passed to `getPresetRange`, which returns the start and end dates for that preset.
+The custom footer is appended to the actual visible calendar popup. This keeps the presets and the Update button inside the DateRangePicker popup instead of placing them elsewhere on the page.
 
-Selecting a preset performs the following actions:
+When a user selects a preset, the implementation:
 
-1. Updates the selected range in the calendar.
-2. Stores the range in `pendingStartDate` and `pendingEndDate`.
-3. Marks the selected preset with `aria-pressed="true"`.
+1. Calculates the preset start and end dates.
+2. Updates the DateRangePicker calendar through its `range()` method.
+3. Stores the selection in the `pending` object.
 4. Keeps the popup open.
 
-Selecting dates manually in the calendar also updates the pending range, but it does not change the final DateTimePicker values. When the user selects **Update**, the pending dates are applied to the two DateTimePicker controls and the popup is closed.
+The two DateTimePicker values remain unchanged until the user selects **Update**. The Update handler applies the pending dates, uses the start and end of the day for preset ranges, updates the summary text and closes the popup.
 
-Changes made directly in either DateTimePicker remain synchronized with the calendar. The date range uses date-only values, while the two DateTimePicker controls retain their time values unless a preset is applied. Presets use the start and end of the selected days.
+Manual calendar changes are also stored in the `pending` object. When the user changes either DateTimePicker directly, the calendar range is synchronized while the selected time value is preserved.
 
 ## Customize the presets
 
-To rename or remove a preset, edit the corresponding button in the `FooterTemplate`. To add a new preset, add a button with a new `data-range` key and handle the same key in `getPresetRange`.
+The preset labels and keys are defined in the `presetButtons` array. To add a custom preset, add a new item to this array and handle the matching key in `getPresetRange`.
 
-For example, the following button can be added to the markup:
+For example, add the following item:
 
-````ASP.NET
-<button type="button" class="range-preset" data-range="lastQuarter"
-    aria-pressed="false"
-    onmousedown="return demo.keepPopupOpen(event);"
-    onclick="return demo.selectPreset(this, event);">Last quarter</button>
-````
+```JavaScript
+["lastQuarter", "Last quarter"]
+```
 
-Then add a matching case to the JavaScript function:
+Then add a matching case to `getPresetRange`:
 
-````JavaScript
+```JavaScript
 case "lastQuarter":
     var quarterStartMonth = Math.floor(today.getMonth() / 3) * 3 - 3;
     var quarterStart = new Date(today.getFullYear(), quarterStartMonth, 1);
     var quarterEnd = new Date(today.getFullYear(), quarterStartMonth + 3, 0);
 
     return {
-        start: startOfMonth(quarterStart),
-        end: endOfMonth(quarterEnd)
+        start: monthStart(quarterStart),
+        end: monthEnd(quarterEnd)
     };
-````
+```
 
-This keeps the preset configuration in the page markup while the date calculation remains in one client-side function.
+You can also remove presets, rename their labels or replace the date calculations with application-specific business ranges.
 
 ## See Also
 
-- [RadDateRangePicker Overview](https://docs.telerik.com/devtools/aspnet-ajax/controls/daterangepicker/overview)
-- [RadCalendar FooterTemplate](https://www.telerik.com/products/aspnet-ajax/documentation/controls/calendar/templates/header-and-footer-templates)
-- [RadDateTimePicker Overview](https://docs.telerik.com/devtools/aspnet-ajax/controls/datetimepicker/overview)
+- [Kendo UI for jQuery DateRangePicker API](https://docs.telerik.com/kendo-ui/api/javascript/ui/daterangepicker)
+- [Kendo UI for jQuery DateTimePicker API](https://docs.telerik.com/kendo-ui/api/javascript/ui/datetimepicker)
+- [Kendo UI Dojo Example](https://dojo.telerik.com/FdQdEnfm)
