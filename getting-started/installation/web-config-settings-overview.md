@@ -172,9 +172,15 @@ Hexadecimal values need no escaping in `web.config`. If you use other characters
 
 These recommendations apply to **2026.2.708 and later**. For earlier releases, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before adding, removing, or changing custom keys.
 
-The following PowerShell script generates a random hexadecimal value. Set `$byteCount` to `32` for a Telerik key and run the script once for each key.
+The following PowerShell script generates a random hexadecimal value. Run it once for each key and set `$byteCount` as follows:
+
+* `32` for a Telerik key, which results in 64 hexadecimal characters.
+* `32` for the `decryptionKey` of [machineKey](#machinekey) (AES-256), which results in 64 hexadecimal characters.
+* `64` for the `validationKey` of [machineKey](#machinekey) (HMACSHA512), which results in 128 hexadecimal characters.
 
 ````PowerShell
+# 32 for a Telerik key or the machineKey decryptionKey (64 hexadecimal characters)
+# 64 for the machineKey validationKey with HMACSHA512 (128 hexadecimal characters)
 $byteCount = 32
 $bytes = New-Object byte[] $byteCount
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
