@@ -39,11 +39,11 @@ You need to add the fully qualified name of the class, otherwise you will get a 
 
 ### Other reasons for the error
 
-If adding the `AllowedCustomMetaDataTypes` key or not using custom configuration files do not fix the error, please ensure you have set the necessary encryption keys:
+If adding the `AllowedCustomMetaDataTypes` key or not using custom configuration files do not fix the error, check the key guidance for your Telerik UI for ASP.NET AJAX version:
 
-* [ConfigurationEncryptionKey]({%slug asyncupload-security%}#configurationencryptionkey)
-* [ConfigurationHashKey]({%slug asyncupload-security%}#configurationhashkey), only in versions older than 2026.2.708
-* [Telerik.Web.UI.DialogParametersEncryptionKey]({%slug editor/security%}#dialogparametersencryptionkey), if using RadEditor dialogs
+* For **2026.2.708 and later**, see [ConfigurationEncryptionKey]({%slug asyncupload-security%}#configurationencryptionkey).
+* For versions earlier than 2026.2.708, especially v2026.2.514 and earlier, follow the version-specific mitigation in the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) before changing custom keys.
+* If using RadEditor dialogs, see [Telerik.Web.UI.DialogParametersEncryptionKey]({%slug editor/security%}#dialogparametersencryptionkey).
 
 ## Solution
 

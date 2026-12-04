@@ -38,7 +38,7 @@ This knowledge base article also answers the following questions:
 To resolve this issue, follow these steps:
 
 1. **Verify Encryption Keys:**
-   Ensure that the following keys are present in the `<appSettings>` section of your `web.config` file and have identical values across all servers:
+   This example applies to Telerik UI for ASP.NET AJAX **2026.2.708 and later**. Ensure that the following keys are present in the `<appSettings>` section of your `web.config` file and have identical values across all servers:
    ```xml
    <appSettings>
        <add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="your-encryption-key" />
@@ -46,7 +46,7 @@ To resolve this issue, follow these steps:
    </appSettings>
    ```
 
-   In versions older than 2026.2.708, also verify the `Telerik.Upload.ConfigurationHashKey` key. As of 2026.2.708, this key is no longer read.
+   For earlier releases, especially v2026.2.514 and earlier, follow the version-specific mitigation in the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) before adding, removing, or changing custom keys. If the applicable guidance is to retain a legacy `Telerik.Upload.ConfigurationHashKey`, ensure it has the same value on every server. If `machineKey` is used in a web farm, its settings must also be identical across all servers.
 
 2. **Temporary Folder Validation:**
    The `Telerik.AsyncUpload.TemporaryFolder` setting can use a relative or absolute path. Verify that the path resolves on the server where the application runs, that the folder exists or can be created by the application, and that the application pool identity can read and write to it.
