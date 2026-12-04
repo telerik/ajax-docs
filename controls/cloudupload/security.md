@@ -17,7 +17,7 @@ Configuration information includes temporary and target folder on the server, an
 
 RadCloudUpload protects its configuration with the .NET `MachineKey` API. To ensure information security with file uploads:
 
-* Make sure the application uses a strong, explicitly configured `<machineKey>` in the `web.config`. In a web farm, configure identical `machineKey` settings on every node. If a request is handled by a node with different key settings, the upload configuration may not be readable. You can [use the IIS MachineKey Validation Key generator to get the keys (make sure to avoid the ,IsolateApps portion)](images/generate-keys-iis.png).
+* Make sure the application uses a strong, explicitly configured `<machineKey>` in the `web.config`. In a web farm, configure identical `machineKey` settings on every node. If a request is handled by a node with different key settings, the upload configuration may not be readable. For the recommended algorithms, key lengths, and generation steps, see the [machineKey]({%slug general-information/web-config-settings-overview%}#machinekey) section.
 
 >important `Telerik.Upload.ConfigurationHashKey` is no longer read in **2026.2.708 and later**. For earlier releases, especially v2026.2.514 and earlier, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before changing custom keys.
 
