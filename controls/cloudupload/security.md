@@ -17,11 +17,9 @@ Configuration information includes temporary and target folder on the server, an
 
 RadCloudUpload protects its configuration with the .NET `MachineKey` API. To ensure information security with file uploads:
 
-* Make sure the application uses a strong, explicitly configured `<machineKey>` in the `web.config`, especially in a web farm. You can [use the IIS MachineKey Validation Key generator to get the keys (make sure to avoid the ,IsolateApps portion)](images/generate-keys-iis.png).
+* Make sure the application uses a strong, explicitly configured `<machineKey>` in the `web.config`. In a web farm, configure identical `machineKey` settings on every node. If a request is handled by a node with different key settings, the upload configuration may not be readable. You can [use the IIS MachineKey Validation Key generator to get the keys (make sure to avoid the ,IsolateApps portion)](images/generate-keys-iis.png).
 
-* In versions older than **2026.2.708**, also set a custom [`Telerik.Upload.ConfigurationHashKey`](#configurationhashkey). As of 2026.2.708, this key is no longer read.
-
->important As of **2026.2.708** (R2 2026 SP1), the integrity of the RadCloudUpload configuration is verified by the `MachineKey` API, and the separate `Telerik.Upload.ConfigurationHashKey` setting is no longer used. It is strongly recommended to upgrade to this version or newer. For more information, refer to the [Critical Security Bulletin - July 2026]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) article.
+>important `Telerik.Upload.ConfigurationHashKey` is no longer read in **2026.2.708 and later**. For earlier releases, especially v2026.2.514 and earlier, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before changing custom keys.
 
 As an added security measure, as of **R2 2017 SP2**, you can **disable file uploads for your application** via the [Telerik.Web.DisableCloudUploadHandler key](#disableclouduploadhandler) web.config switch.
 
@@ -29,15 +27,7 @@ As an added security measure, as of **R2 2017 SP2**, you can **disable file uplo
 
 ## ConfigurationHashKey
 
->important The `Telerik.Upload.ConfigurationHashKey` key applies only to versions older than **2026.2.708**. As of 2026.2.708, it is no longer read, and you can remove it from the `web.config` without any effect on the behavior.
-
-In versions older than 2026.2.708, the additional **Telerik.Upload.ConfigurationHashKey** key is used to hash the encrypted text. The value returned from the client is checked in the upload handler for integrity. If the hashing attempt is incorrect, a `new CryptographicException("The hash is not valid!");` exception will be thrown.
-
-````web.config
-<appSettings>
-	<add key="Telerik.Upload.ConfigurationHashKey" value="YOUR-SECOND-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
-</appSettings>
-````
+`Telerik.Upload.ConfigurationHashKey` is no longer read in **2026.2.708 and later** and can be removed from `web.config`. For earlier releases, its handling depends on the version and security state. Follow the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) mitigation before changing custom keys.
 
 ## DisableCloudUploadHandler
 
