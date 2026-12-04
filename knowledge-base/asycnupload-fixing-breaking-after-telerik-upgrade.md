@@ -42,10 +42,11 @@ To resolve this issue, follow these steps:
    ```xml
    <appSettings>
        <add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="your-encryption-key" />
-       <add key="Telerik.Upload.ConfigurationHashKey" value="your-hash-key" />
        <add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="your-dialog-key" />
    </appSettings>
    ```
+
+   In versions older than 2026.2.708, also verify the `Telerik.Upload.ConfigurationHashKey` key. As of 2026.2.708, this key is no longer read.
 
 2. **Temporary Folder Validation:**
    The `Telerik.AsyncUpload.TemporaryFolder` setting can use a relative or absolute path. Verify that the path resolves on the server where the application runs, that the folder exists or can be created by the application, and that the application pool identity can read and write to it.

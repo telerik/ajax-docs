@@ -21,7 +21,7 @@ This article contains the following sections:
 * [Recommended Settings](#recommended-settings)
 * [Configuration Keys Details](#configuration-keys-details)
 	* [ConfigurationEncryptionKey](#configurationencryptionkey)
-	* [ConfigurationHashKey](#configurationhashkey)
+	* [ConfigurationHashKey (obsolete in 2026.2.708+)](#configurationhashkey)
 	* [AllowedCustomMetaDataTypes](#allowedcustommetadatatypes)
 	* [DisableAsyncUploadHandler](#disableasyncuploadhandler)
 * [FAQ](#frequently-asked-questions)
@@ -31,20 +31,19 @@ This article contains the following sections:
 
 >caution As of **2026.2.708** (R2 2026 SP1), the custom key settings have been improved, since the control now encrypts the values with AES-GCM, which provides stronger protection than the machine key fallback. It is strongly recommended to upgrade to this version or newer.
 
-There are three `appSettings` keys you should add to your `web.config` to ensure information security with file uploads:
+There are two `appSettings` keys you should add to your `web.config` to ensure information security with file uploads:
 
 1. Set a custom `Telerik.AsyncUpload.ConfigurationEncryptionKey`.
 
-2. Set a custom `Telerik.Upload.ConfigurationHashKey`.
+2. Set the `Telerik.Upload.AllowedCustomMetaDataTypes` key. Check the [Metadata Type Whitelisting](#allowedcustommetadatatypes) section to avoid any breaking changes.
 
-3. Set the `Telerik.Upload.AllowedCustomMetaDataTypes` key. Check the [Metadata Type Whitelisting](#allowedcustommetadatatypes) section to avoid any breaking changes.
+>note In versions older than **2026.2.708**, also set a custom `Telerik.Upload.ConfigurationHashKey`. As of 2026.2.708, this key is no longer read, because the integrity of the configuration is verified through the `Telerik.AsyncUpload.ConfigurationEncryptionKey`. See [ConfigurationHashKey](#configurationhashkey).
 
 >tip You can use the IIS MachineKey Validation Key generator to get the encryption keys (make sure to avoid the ,IsolateApps portion): ![Generate a strong key](../images/generate-keys-iis.png) You can see the steps of how to generate the security keys in this [YouTube video](https://www.youtube.com/watch?v=J18zDKtiBFE). Do not forget to select the *HMACSHA256* validation method that is the recommended one to generate the keys.
 
 ````web.config
 <appSettings>
         <add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
-        <add key="Telerik.Upload.ConfigurationHashKey" value="YOUR-SECOND-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
         <add key="Telerik.Upload.AllowedCustomMetaDataTypes" value="Telerik.Web.UI.AsyncUploadConfiguration" />
 </appSettings>
 ````
@@ -63,9 +62,11 @@ The information below provides more details on the available keys and their usag
 Available keys:
 
 * [ConfigurationEncryptionKey](#configurationencryptionkey)
-* [ConfigurationHashKey](#configurationhashkey)
+* [ConfigurationHashKey (obsolete in 2026.2.708+)](#configurationhashkey)
 * [AllowedCustomMetaDataTypes](#allowedcustommetadatatypes)
 * [DisableAsyncUploadHandler](#disableasyncuploadhandler)
+
+>caution Only the keys listed in this article are recognized by RadAsyncUpload. Keys such as `Telerik.AsyncUpload.ConfigurationHashKey` or `Telerik.AsyncUpload.EnableSecurity` do not exist and are silently ignored, so adding them does not change the behavior or the security of the control.
 
 ### ConfigurationEncryptionKey
 
@@ -79,10 +80,14 @@ To provide secure encryption of the control configuration, we strongly recommend
 
 >tip You can [use the IIS MachineKey Validation Key generator to get the encryption keys (make sure to avoid the ,IsolateApps portion)](../images/generate-keys-iis.png).
 
+As of **2026.2.708**, this key protects both the confidentiality and the integrity of the configuration, so the upload handler rejects any configuration value that was modified on the client.
+
 
 ### ConfigurationHashKey
 
-The additional `Telerik.Upload.ConfigurationHashKey` key is used to hash the encrypted text. The value returned from the client is checked in the upload handler for integrity.
+>important The `Telerik.Upload.ConfigurationHashKey` key applies only to versions older than **2026.2.708**. In 2026.2.708 and later, the integrity of the configuration is verified through the [ConfigurationEncryptionKey](#configurationencryptionkey), and this key is no longer read. You can remove it from the `web.config` without any effect on the behavior.
+
+In versions older than 2026.2.708, the additional `Telerik.Upload.ConfigurationHashKey` key is used to hash the encrypted text. The value returned from the client is checked in the upload handler for integrity.
 
 ````web.config
 <appSettings>
@@ -146,11 +151,12 @@ When you set this key to `true`, no files can be uploaded to the default handler
 
 * *How to generate the security keys?* - See the [Generate security keys for RadAsyncUpload (Telerik UI for ASP.NET AJAX) video](https://www.youtube.com/watch?v=J18zDKtiBFE).
 * *How to find what version of the Telerik the website used?* - see this article [How to find out which is the used version of Telerik.Web.UI in the web application](https://www.telerik.com/products/aspnet-ajax/documentation/knowledge-base/common-assembly-version).
-* *Am I supposed to decrypt the RadAsyncUpload settings?* - The ecryption/decryption of the AsyncUpload settings is performed built-in by the control and you are not supposed to do anything more than setting the [ConfigurationEncryptionKey](#ConfigurationEncryptionKey) and [ConfigurationHashKey](#ConfigurationHashKey) settings and their secure keys in the web.config.
+* *Am I supposed to decrypt the RadAsyncUpload settings?* - The ecryption/decryption of the AsyncUpload settings is performed built-in by the control and you are not supposed to do anything more than setting the [ConfigurationEncryptionKey](#configurationencryptionkey) setting and its secure key in the web.config. In versions older than 2026.2.708, also set the [ConfigurationHashKey](#configurationhashkey) setting.
+* *A security scan reports that a POST request to `Telerik.Web.UI.WebResource.axd?type=rau` with a malformed `rauPostData` payload returns "The cryptographic operation has failed!". Is the application vulnerable?* - No. This is the expected response to an invalid request. RadAsyncUpload verifies the integrity of the upload configuration and rejects any value that was not produced by the server. Every failure intentionally returns the same generic error. If the response also shows a stack trace, it comes from the application's error-page configuration: set `<customErrors mode="On" />` (or `RemoteOnly`) and `<compilation debug="false">` in the `web.config` to hide it. If the application does not use RadAsyncUpload, you can also [disable the handler](#disableasyncuploadhandler).
 * *How to secure the uploaded files?* - The AsyncUpload does not manipulate the files itself. The files need to be secured manually either on a postback as explained in [How to manipulate the uploaded files]({%slug asyncupload/how-to/how-to-manipulate-the-uploaded-files%}) and/or by implementing a [Custom RadAsyncUpload Handler]({%slug asyncupload/how-to/how-to-extend-the-radasyncupload-handler%}).
 * *How large (in bits or bytes) these encryption keys must be?* - We recommend a very strong encryption mechanism such as HMACSHA256.
 * *Is there a scanner to detect CVE-2019-18935 in my system* - While Progress Telerik does not offer and support a vulnerability detection scanner, there is a [third-party scanner](https://github.com/ThanHuuTuan/Telerik_CVE-2019-18935) that you can try at your own risk.
-* *Should I keep using the machine key fallback, or set custom keys?* - As of **2026.2.708**, we recommend setting your own custom `Telerik.AsyncUpload.ConfigurationEncryptionKey`, `Telerik.Upload.ConfigurationHashKey`, and `Telerik.Web.UI.DialogParametersEncryptionKey` values, since they are now protected with AES-GCM, which is stronger than the machine key fallback. If you rely on the machine key instead (for example, in a web farm), make sure it is explicitly generated in IIS with the *HMACSHA256* validation method and that automatic key generation is disabled. See [CVE-2026-13182]({%slug kb-security-rau-padding-oracle-cve-2026-13182%}) for more information.
+* *Should I keep using the machine key fallback, or set custom keys?* - As of **2026.2.708**, we recommend setting your own custom `Telerik.AsyncUpload.ConfigurationEncryptionKey` and `Telerik.Web.UI.DialogParametersEncryptionKey` values (`Telerik.Upload.ConfigurationHashKey` is no longer used), since they are now protected with AES-GCM, which is stronger than the machine key fallback. If you rely on the machine key instead (for example, in a web farm), make sure it is explicitly generated in IIS with the *HMACSHA256* validation method and that automatic key generation is disabled. See [CVE-2026-13182]({%slug kb-security-rau-padding-oracle-cve-2026-13182%}) for more information.
 * *Is RadUpload vulnerable to any known security issues?* - While [RadUpload]({%slug upload/overview%}) does not have known vulnerabilities, it has been discontinued in June 2013 (Q2’13) in favor of RadAsyncUpload and because of that, we do not recommend using it.
 * *Where do we find a complete list of the known vulnerabilities?* - The KB articles below discuss all the known vulnerabilities in the Telerik AJAX controls:
     * [RadAsyncUpload AsyncUploadTypeName Type Resolution Vulnerability (CVE-2026-13181)](https://www.telerik.com/products/aspnet-ajax/documentation/knowledge-base/kb-security-rau-asyncuploadtypename-deserialization-cve-2026-13181)
