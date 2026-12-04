@@ -28,7 +28,7 @@ Additionally, you can use `Telerik.Web.UI.FileBrowserAllowedPaths` to enforce co
 
 >important The custom-key recommendations on this page apply to **2026.2.708 and later**. For earlier versions, especially v2026.2.514 and earlier, follow the mitigation in the [CVE-2026-13188 advisory]({%slug kb-security-dialoghandler-parameters-tampering-cve-2026-13188%}) before changing custom keys.
 >
->note When the `machineKey` is used, configure identical explicit settings on every node in a web farm. You can [use the IIS MachineKey Validation Key generator to get the keys (make sure to avoid the ,IsolateApps portion)](images/generate-keys-iis.png).
+>note To generate strong values for the custom keys, follow the steps in the [Generating Keys]({%slug general-information/web-config-settings-overview%}#generating-keys) section. When the `machineKey` is used, configure identical explicit settings on every node in a web farm, as described in the [machineKey]({%slug general-information/web-config-settings-overview%}#machinekey) section.
 
 >tip To add a layer of security on the user actions from the file browser dialogs (such as Image Manager), follow the [RadFileExplorer Security](https://docs.telerik.com/devtools/aspnet-ajax/controls/fileexplorer/security) article. To attach to the `ItemCommand` event, you must use the `FileBrowser` and `MobileImageManager` dialogs as [external dialogs](https://docs.telerik.com/devtools/aspnet-ajax/controls/editor/functionality/dialogs/externaldialogspath-property) and add the file with the event handler and business logic to them. You can find an example in the [item-command-in-external-dialogs.zip](item-command-in-external-dialogs.zip) archive.
 
@@ -40,7 +40,7 @@ For **2026.2.708 and later**, set a custom encryption key for **Telerik.Web.UI.D
 
 ````XML
 <appSettings>
-	<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+	<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
 </appSettings>
 ````
 
@@ -50,7 +50,7 @@ For **2026.2.708 and later**, set a custom encryption key for **Telerik.AsyncUpl
 
 ````XML
 <appSettings>
-	<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+	<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
 </appSettings>
 ````
 

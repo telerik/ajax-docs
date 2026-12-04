@@ -23,11 +23,11 @@ The way dialog parameters are serialized was changed due to a security issue in 
 
 A specific encryption key could be forced for the editor/spell dialogs with the following application setting in the web.config:
 
-You can use any combination of letters and numbers - the key has no specific format. 46 bytes is 46 characters.
+Use a strong random value that is unique to your application. To generate it, follow the steps in the [Generating Keys]({%slug general-information/web-config-settings-overview%}#generating-keys) section.
 
 ````XML
 <appSettings>
-	<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" /> 
+	<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
 </appSettings>
 ````
 
