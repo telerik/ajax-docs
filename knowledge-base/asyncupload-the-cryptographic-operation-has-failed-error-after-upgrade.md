@@ -42,7 +42,7 @@ You need to add the fully qualified name of the class, otherwise you will get a 
 If adding the `AllowedCustomMetaDataTypes` key or not using custom configuration files do not fix the error, please ensure you have set the necessary encryption keys:
 
 * [ConfigurationEncryptionKey]({%slug asyncupload-security%}#configurationencryptionkey)
-* [ConfigurationHashKey]({%slug asyncupload-security%}#configurationhashkey)
+* [ConfigurationHashKey]({%slug asyncupload-security%}#configurationhashkey), only in versions older than 2026.2.708
 * [Telerik.Web.UI.DialogParametersEncryptionKey]({%slug editor/security%}#dialogparametersencryptionkey), if using RadEditor dialogs
 
 ## Solution
