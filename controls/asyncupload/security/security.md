@@ -63,8 +63,6 @@ Available keys:
 * [AllowedCustomMetaDataTypes](#allowedcustommetadatatypes)
 * [DisableAsyncUploadHandler](#disableasyncuploadhandler)
 
->caution The appSettings names `Telerik.AsyncUpload.ConfigurationHashKey` and `Telerik.AsyncUpload.EnableSecurity` are not recognized by RadAsyncUpload and are ignored. This article covers security-related settings, not every setting available to RadAsyncUpload.
-
 ### ConfigurationEncryptionKey
 
 For **2026.2.708 and later**, set a custom encryption key for `Telerik.AsyncUpload.ConfigurationEncryptionKey`:
