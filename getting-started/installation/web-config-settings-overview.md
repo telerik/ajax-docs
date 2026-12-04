@@ -198,7 +198,11 @@ In these cases, the protection of the Telerik data depends on the `machineKey` v
 * Set explicit key values instead of `AutoGenerate`, and do not add the `,IsolateApps` modifier. Automatically generated keys differ between servers.
 * In a web farm, use the same `machineKey` settings on every node.
 
-To generate the key values, use the PowerShell script from the previous section with `$byteCount = 64` for the `validationKey` and `$byteCount = 32` for the `decryptionKey`. You can also use the **Machine Key** feature of IIS Manager. In this case, select the validation and encryption methods listed above, clear the **Automatically generate at runtime** and **Generate a unique key for each application** options, and verify that the generated keys have at least the lengths listed above.
+To generate the key values, use the PowerShell script from the previous section with `$byteCount = 64` for the `validationKey` and `$byteCount = 32` for the `decryptionKey`.
+
+You can also configure the keys through the **Machine Key** feature of IIS Manager. Select the validation and encryption methods listed above, clear the **Automatically generate at runtime** options, and enter the generated values. If you use the **Generate Keys** action, verify the length of the generated keys. IIS Manager can generate a `decryptionKey` of 48 hexadecimal characters (AES-192), so replace it with a value of 64 hexadecimal characters from the PowerShell script.
+
+![IIS Manager Machine Key feature with HMACSHA512 validation, AES encryption, and explicit key values](images/machine-key-iis.png)
 
 The following example demonstrates an explicit `machineKey` configuration.
 
