@@ -15,6 +15,8 @@ A Telerik-enabled website or web application requires you to add a number config
 
 * [Configure the mandatory additions to the `web.config` file](#configuring-mandatory-additions)
 
+* [Generate the security keys](#generating-keys)
+
 * [Control the properties you can set from the `web.config` file](#controlling-available-properties)
 
 * [Add optional configurations in the `web.config` file](#adding-optional-configurations)
@@ -31,7 +33,7 @@ To add the HTTP handlers, use any of the following approaches:
 
 When manually adding the HTTP handlers, note the following considerations:  
 
-* For **2026.2.708 and later**, add the applicable `<appSettings>` keys listed in the example with strong, unique, randomized values of your own. You can [use the IIS MachineKey Validation Key generator to get them but make sure to avoid the `,IsolateApps` portion](images/generate-keys-iis.png). You can also [Encrypt the `appSettings` section](https://www.telerik.com/support/kb/aspnet-ajax/details/how-to-encrypt-the-telerik-appsettings-keys). For earlier releases, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before changing custom keys.
+* For **2026.2.708 and later**, add the applicable `<appSettings>` keys listed in the example with strong, unique, randomized values of your own. To create them, follow the steps in the [Generating Keys](#generating-keys) section. You can also [Encrypt the `appSettings` section](https://www.telerik.com/support/kb/aspnet-ajax/details/how-to-encrypt-the-telerik-appsettings-keys). For earlier releases, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before changing custom keys.
 * As of R1 2020, the [`Telerik.Upload.AllowedCustomMetaDataTypes`](https://docs.telerik.com/devtools/aspnet-ajax/controls/asyncupload/security#allowedcustommetadatatypes) feature is enabled by default to improve the application security.
 
 >important The example below is for **2026.2.708 and later**. For earlier releases, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before adding, removing, or changing custom keys.
@@ -55,10 +57,10 @@ The following example demonstrates `web.config` additions for Telerik UI for ASP
 
 	<appSettings>
 		<!-- Read more at: https://docs.telerik.com/devtools/aspnet-ajax/controls/asyncupload/security -->
-		<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+		<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
         <add key="Telerik.Upload.AllowedCustomMetaDataTypes" value="Telerik.Web.UI.AsyncUploadConfiguration" />
 		<!-- Read more at:   https://docs.telerik.com/devtools/aspnet-ajax/controls/editor/functionality/dialogs/security -->
-		<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+		<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
 	</appSettings>
     <system.web>
         <!-- for IIS versions below 7 and Classic Pipeline mode -->
@@ -153,6 +155,77 @@ You can globally register the `controls` assembly and the `tagPrefix` in the `we
 </pages>
 ````
 
+## Generating Keys
+
+The Telerik `appSettings` keys and the ASP.NET `<machineKey>` element have different requirements, so generate their values separately.
+
+### Telerik appSettings Keys
+
+The `Telerik.AsyncUpload.ConfigurationEncryptionKey` and `Telerik.Web.UI.DialogParametersEncryptionKey` keys accept a secret string value. The value is not an algorithm-specific key, so the validation or encryption method selected in a key generator does not apply to it. Use the following guidelines:
+
+* Generate at least 32 random bytes (256 bits) with a cryptographically secure random number generator and write them as hexadecimal characters. This results in a value of 64 hexadecimal characters.
+* Use a different value for each key and for each application. Do not reuse the `machineKey` values, the values from documentation samples, or the values of another application.
+* In a web farm, use the same value for a key on every node.
+* Keep the values secret. You can [encrypt the `appSettings` section](https://www.telerik.com/support/kb/aspnet-ajax/details/how-to-encrypt-the-telerik-appsettings-keys) and avoid committing the values to source control.
+
+Hexadecimal values need no escaping in `web.config`. If you use other characters, escape the XML special characters, for example, write `&` as `&amp;`.
+
+These recommendations apply to **2026.2.708 and later**. For earlier releases, review the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and follow its version-specific mitigation before adding, removing, or changing custom keys.
+
+The following PowerShell script generates a random hexadecimal value. Run it once for each key and set `$byteCount` as follows:
+
+* `32` for a Telerik key, which results in 64 hexadecimal characters.
+* `32` for the `decryptionKey` of [machineKey](#machinekey) (AES-256), which results in 64 hexadecimal characters.
+* `64` for the `validationKey` of [machineKey](#machinekey) (HMACSHA512), which results in 128 hexadecimal characters.
+
+````PowerShell
+# 32 for a Telerik key or the machineKey decryptionKey (64 hexadecimal characters)
+# 64 for the machineKey validationKey with HMACSHA512 (128 hexadecimal characters)
+$byteCount = 32
+$bytes = New-Object byte[] $byteCount
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+-join ($bytes | ForEach-Object { $_.ToString('X2') })
+````
+
+### machineKey
+
+The ASP.NET `<machineKey>` element protects ViewState, forms authentication tickets, and other ASP.NET data. The Telerik controls also use it in the following cases:
+
+* RadCloudUpload always uses `machineKey` to protect its configuration.
+* RadAsyncUpload uses `machineKey` when `Telerik.AsyncUpload.ConfigurationEncryptionKey` is not set.
+* The RadEditor and RadSpell dialogs use `machineKey` when `Telerik.Web.UI.DialogParametersEncryptionKey` is not set.
+
+In these cases, the protection of the Telerik data depends on the `machineKey` values, so configure an explicit `machineKey` with strong values:
+
+* Set `validation="HMACSHA512"` with a `validationKey` of 64 random bytes (128 hexadecimal characters). `HMACSHA256` with a `validationKey` of at least 32 random bytes (64 hexadecimal characters) is the minimum.
+* Set `decryption="AES"` with a `decryptionKey` of 32 random bytes (64 hexadecimal characters), which selects AES-256.
+* Set explicit key values instead of `AutoGenerate`, and do not add the `,IsolateApps` modifier. Automatically generated keys differ between servers.
+* In a web farm, use the same `machineKey` settings on every node.
+
+To generate the key values, use the PowerShell script from the previous section with `$byteCount = 64` for the `validationKey` and `$byteCount = 32` for the `decryptionKey`.
+
+You can also configure the keys through the **Machine Key** feature of IIS Manager. Select the validation and encryption methods listed above, clear the **Automatically generate at runtime** options, and enter the generated values. If you use the **Generate Keys** action, verify the length of the generated keys. IIS Manager can generate a `decryptionKey` of 48 hexadecimal characters (AES-192), so replace it with a value of 64 hexadecimal characters from the PowerShell script.
+
+![IIS Manager Machine Key feature with HMACSHA512 validation, AES encryption, and explicit key values](images/machine-key-iis.png)
+
+The following example demonstrates an explicit `machineKey` configuration.
+
+````XML
+<configuration>
+    <system.web>
+        <machineKey validation="HMACSHA512" decryption="AES"
+            validationKey="YOUR-128-HEXADECIMAL-CHARACTERS-VALIDATION-KEY"
+            decryptionKey="YOUR-64-HEXADECIMAL-CHARACTERS-DECRYPTION-KEY" />
+    </system.web>
+</configuration>
+````
+
+>caution Changing the `machineKey` values or algorithms invalidates the data that was protected with the previous settings. Users may have to sign in again, pages that were open before the change may fail on postback, and Telerik data protected with `machineKey`, such as pending uploads and open dialogs, can no longer be read. Plan the change for a maintenance window and apply it to all web farm nodes at the same time.
+
+For more information about the attributes, refer to the [machineKey Element](https://learn.microsoft.com/en-us/previous-versions/dotnet/netframework-4.0/w8h3skw9(v=vs.100)) article by Microsoft.
+
 ## Controlling Available Properties
 
 You can also set various control properties from the `web.config` file for an application-wide effect. These include the [scripts CDN]({%slug scriptmanager/cdn-support/overview%}), [skins CDN]({%slug stylesheetmanager/cdn-support/overview%}), [render mode]({%slug controls/render-modes%}), [skin]({%slug introduction/radcontrols-for-asp.net-ajax-fundamentals/controlling-visual-appearance/skin-registration%}), and so on. Such keys are added under the `<appSettings>` section of the `web.config`.
@@ -200,7 +273,7 @@ You can add any of the following available `appSettings` keys for the Telerik UI
 |`Telerik.Web.DisableAsyncUploadHandler`|Lets you disable requests to the built-in file upload handler of AsyncUpload. For more information, refer to the [AsyncUpload Security]({%slug asyncupload-security%}) article.
 |`Telerik.Web.DisableCloudUploadHandler`|Lets you disable requests to the built-in file upload handler of CloudUpload. For more information, refer to the [CloudUpload Security]({%slug cloudupload-security%}) article.
 |`Telerik.Web.SkinsAssembly`|To load skins from an external assembly, you need to register its name with this key. For more information, refer to the [How to Load Skins from External Assemblies]({%slug introduction/radcontrols-for-asp.net-ajax-fundamentals/controlling-visual-appearance/how-to-load-skins-from-external-assemblies%}) and the [SkinManager]({%slug skinmanager/overview%}) articles.
-|`Telerik.Web.UI.DialogParametersEncryptionKey`|Lets you set a static key that the Editor will use when de-serializing its dialog parameters. By default, this key is randomly generated each time the application recycles. For more information, refer to the [Cannot De-serialize Dialog Parameters. Invalid character in a Base-64 string]({%slug editor/troubleshooting/cannot-deserialize-dialog-parameters.-invalid-character-in-a-base-64-string.%}) article.
+|`Telerik.Web.UI.DialogParametersEncryptionKey`|Lets you set a custom key that the RadEditor and RadSpell dialogs use to protect their dialog parameters. When the key is not set, the dialogs use `machineKey`. For more information, refer to the [RadEditor Security]({%slug editor/security%}) article and the [Generating Keys](#generating-keys) section.
 |`Telerik.Web.UI.FileBrowserAllowedPaths`|An opt-in, semicolon-separated list of virtual path roots (for example, `~/Upload/;~/Images/`) that enforces server-side path containment for `RadFileExplorer` and the `RadEditor` file browser dialogs (Image Manager, Document Manager, and so on). This is independent of the `ViewPaths`, `UploadPaths`, and `DeletePaths` configured on each control; before any file system access, the server verifies that the resolved path falls within one of the configured roots regardless of what those properties specify. When not set, the controls behave unchanged. For more information, refer to the [RadFileExplorer Security]({%slug fileexplorer/security%}) article.
 |`Telerik.Web.UI.ScriptFolder`|A folder in the project that hosts the external scripts combined by the ScriptManager through the `Telerik.Web.UI.WebResource.axd` handler. For more information, refer to the [Combining External Scripts]({%slug scriptmanager/combining-external-scripts%}) article.
 |`Telerik.Web.UI.ScriptFolders`|A semicolon-separated list of folders in the project that host the external scripts combined by the ScriptManager through the `Telerik.Web.UI.WebResource.axd` handler. For more information, refer to the [Combining External Scripts]({%slug scriptmanager/combining-external-scripts%}) article.
@@ -216,7 +289,7 @@ The following example demonstrates how to set available `appSettings` keys for T
         <add key="BindGridInvisibleColumns" value="true" />
         <add key="CSApiKey" value="abcdefghjiklmnopqrstuvwxyz1234567890" />
         <add key="KeepOriginalOrderOfScriptDescriptorsDuringAjax" value="true" />
-		<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+		<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
         <add key="Telerik.Upload.AllowedCustomMetaDataTypes" value="Telerik.Web.UI.AsyncUploadConfiguration" />
         <add key="Telerik.AsyncUpload.TemporaryFolder" value="~/tempUploads" />
         <add key="Telerik.EnableEmbeddedBaseStylesheet" value="true" />
@@ -239,7 +312,7 @@ The following example demonstrates how to set available `appSettings` keys for T
 		<add key="Telerik.Web.DisableAsyncUploadHandler" value="true"/>
 		<add key="Telerik.Web.DisableCloudUploadHandler" value="true"/>
         <add key="Telerik.Web.SkinsAssembly" value="MyCustomSkinsAssembly" />
-        <add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+        <add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
         <add key="Telerik.Web.UI.ScriptFolder" value="~/MyScripts/" />
         <add key="Telerik.Web.UI.ScriptFolders" value="~/MyScripts/; ~/MoreScripts/" />
         <add key="Telerik.Web.UI.StyleSheetFolder" value="~/App_Themes/" />

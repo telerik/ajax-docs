@@ -33,13 +33,13 @@ This article contains the following sections:
 
 For **2026.2.708 and later**, set a custom `Telerik.AsyncUpload.ConfigurationEncryptionKey`. If your application uses custom metadata classes, configure `Telerik.Upload.AllowedCustomMetaDataTypes` as described in the [Metadata Type Whitelisting](#allowedcustommetadatatypes) section.
 
->tip You can use the IIS MachineKey Validation Key generator to get the encryption keys (make sure to avoid the ,IsolateApps portion): ![Generate a strong key](../images/generate-keys-iis.png) You can see the steps of how to generate the security keys in this [YouTube video](https://www.youtube.com/watch?v=J18zDKtiBFE). Do not forget to select the *HMACSHA256* validation method that is the recommended one to generate the keys.
+>tip To generate a strong value for the key, follow the steps in the [Generating Keys]({%slug general-information/web-config-settings-overview%}#generating-keys) section. If the application relies on `machineKey`, also review the [machineKey]({%slug general-information/web-config-settings-overview%}#machinekey) recommendations.
 
 The following `appSettings` example is for **2026.2.708 and later**:
 
 ````web.config
 <appSettings>
-        <add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+        <add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
         <add key="Telerik.Upload.AllowedCustomMetaDataTypes" value="Telerik.Web.UI.AsyncUploadConfiguration" />
 </appSettings>
 ````
@@ -68,11 +68,11 @@ For **2026.2.708 and later**, set a custom encryption key for `Telerik.AsyncUplo
 
 ````web.config
 <appSettings>
-	<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
+	<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP" />
 </appSettings>
 ````
 
->tip You can [use the IIS MachineKey Validation Key generator to get the encryption keys (make sure to avoid the ,IsolateApps portion)](../images/generate-keys-iis.png).
+>tip To generate the value, follow the steps in the [Generating Keys]({%slug general-information/web-config-settings-overview%}#telerik-appsettings-keys) section.
 
 For earlier releases, follow the version-specific guidance in the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) before adding or changing custom keys.
 
@@ -133,12 +133,12 @@ When you set this key to `true`, no files can be uploaded to the default handler
 
 ## Frequently Asked Questions
 
-* *How to generate the security keys?* - See the [Generate security keys for RadAsyncUpload (Telerik UI for ASP.NET AJAX) video](https://www.youtube.com/watch?v=J18zDKtiBFE).
+* *How to generate the security keys?* - See the [Generating Keys]({%slug general-information/web-config-settings-overview%}#generating-keys) section. It covers both the Telerik `appSettings` keys and the `machineKey` element.
 * *How to find what version of the Telerik the website used?* - see this article [How to find out which is the used version of Telerik.Web.UI in the web application](https://www.telerik.com/products/aspnet-ajax/documentation/knowledge-base/common-assembly-version).
 * *Am I supposed to decrypt the RadAsyncUpload settings?* - No. The control handles its configuration automatically. For **2026.2.708 and later**, see [ConfigurationEncryptionKey](#configurationencryptionkey). For earlier releases, follow the version-specific guidance in the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) before changing custom keys.
 * *A security scan reports that a POST request to `Telerik.Web.UI.WebResource.axd?type=rau` with a malformed `rauPostData` payload returns "The cryptographic operation has failed!". Does this confirm the application is patched?* - No conclusion about patch status can be drawn from that response alone. It shows only that this request was rejected. Verify the deployed Telerik.Web.UI version and configuration against the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) and the [CVE-2019-18935 advisory](https://www.telerik.com/support/kb/aspnet-ajax/details/allows-javascriptserializer-deserialization). If the response also shows a stack trace, configure `<customErrors mode="On" />` (or `RemoteOnly`) and `<compilation debug="false">` in `web.config`. If the application does not use RadAsyncUpload, you can also [disable the handler](#disableasyncuploadhandler).
 * *How to secure the uploaded files?* - The AsyncUpload does not manipulate the files itself. The files need to be secured manually either on a postback as explained in [How to manipulate the uploaded files]({%slug asyncupload/how-to/how-to-manipulate-the-uploaded-files%}) and/or by implementing a [Custom RadAsyncUpload Handler]({%slug asyncupload/how-to/how-to-extend-the-radasyncupload-handler%}).
-* *How large (in bits or bytes) should these keys be?* - Use a strong, unique random value for each key. See the key-generation guidance above.
+* *How large (in bits or bytes) should these keys be?* - Use at least 32 random bytes (64 hexadecimal characters) for each Telerik key. For the `machineKey` key lengths, see the [machineKey]({%slug general-information/web-config-settings-overview%}#machinekey) recommendations.
 * *Is there a scanner to detect CVE-2019-18935 in my system* - While Progress Telerik does not offer and support a vulnerability detection scanner, there is a [third-party scanner](https://github.com/ThanHuuTuan/Telerik_CVE-2019-18935) that you can try at your own risk.
 * *Should I keep using the machine key fallback, or set custom keys?* - For **2026.2.708 and later**, see the custom-key recommendations in this article. For earlier releases, follow the version-specific guidance in the [July 2026 Security Bulletin]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) before changing keys. If `machineKey` is used in a web farm, configure identical explicit settings on every node.
 * *Is RadUpload vulnerable to any known security issues?* - While [RadUpload]({%slug upload/overview%}) does not have known vulnerabilities, it has been discontinued in June 2013 (Q2’13) in favor of RadAsyncUpload and because of that, we do not recommend using it.
