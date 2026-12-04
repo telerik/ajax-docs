@@ -34,9 +34,11 @@ When manually adding the HTTP handlers, note the following considerations:
 * For security purposes, you also have to add the `<appSettings>` keys listed in the example with strong, unique, randomized values of your own. You can [use the IIS MachineKey Validation Key generator to get them but make sure to avoid the `,IsolateApps` portion](images/generate-keys-iis.png). You can also [Encrypt the `appSettings` section](https://www.telerik.com/support/kb/aspnet-ajax/details/how-to-encrypt-the-telerik-appsettings-keys).
 * As of R1 2020, the [`Telerik.Upload.AllowedCustomMetaDataTypes`](https://docs.telerik.com/devtools/aspnet-ajax/controls/asyncupload/security#allowedcustommetadatatypes) feature is enabled by default to improve the application security.
 
->important As of **2026.2.708** (R2 2026 SP1), the custom `ConfigurationEncryptionKey`, `ConfigurationHashKey`, and `DialogParametersEncryptionKey` key settings have been improved, since the control now encrypts the values with AES-GCM, which provides stronger protection than the machine key fallback. It is strongly recommended to upgrade to this version or newer. For more information, refer to the [Critical Security Bulletin - July 2026]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) article.
+>important As of **2026.2.708** (R2 2026 SP1), the custom `ConfigurationEncryptionKey` and `DialogParametersEncryptionKey` key settings have been improved, since the control now encrypts the values with AES-GCM, which provides stronger protection than the machine key fallback. It is strongly recommended to upgrade to this version or newer. For more information, refer to the [Critical Security Bulletin - July 2026]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) article.
 >
 >If these keys are not set, the controls fall back to the .NET `MachineKey` for encryption and integrity. While this is functional, setting the keys explicitly on v2026.2.708+ is recommended because AES-GCM provides stronger protection. If you choose not to set the keys, ensure you have a strong, explicitly configured `<machineKey>` in web.config.
+>
+>The `Telerik.Upload.ConfigurationHashKey` key is no longer read as of 2026.2.708, and you can remove it from the `web.config`. In older versions, also add it with a strong, unique value of its own.
 
 The following example demonstrates the mandatory `web.config` additions needed by the Telerik UI for ASP.NET AJAX suite.
 
@@ -56,7 +58,6 @@ The following example demonstrates the mandatory `web.config` additions needed b
 	<appSettings>
 		<!-- Read more at: https://docs.telerik.com/devtools/aspnet-ajax/controls/asyncupload/security -->
 		<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
-		<add key="Telerik.Upload.ConfigurationHashKey" value="YOUR-SECOND-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
         <add key="Telerik.Upload.AllowedCustomMetaDataTypes" value="Telerik.Web.UI.AsyncUploadConfiguration" />
 		<!-- Read more at:   https://docs.telerik.com/devtools/aspnet-ajax/controls/editor/functionality/dialogs/security -->
 		<add key="Telerik.Web.UI.DialogParametersEncryptionKey" value="YOUR-THIRD-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
@@ -195,7 +196,7 @@ You can add any of the following available `appSettings` keys for the Telerik UI
 |`Telerik.StyleSheetManager.TelerikCdn.CombinedResource`|Lets you configure whether to use one combined resource files (styles) or let each control request its styles separately. It requires a custom CDN, because the combined request is not applied when the skins are served from the assembly. For more information, refer to the [Combined CDN Request for Telerik Controls]({%slug stylesheetmanager/cdn-support/combined-request-for-telerik-controls%}) article.
 |`Telerik.Skin`|Lets you choose the skin for all Telerik controls in the application by setting it to the desired string value. For more information, refer to the [Skin Registration]({%slug introduction/radcontrols-for-asp.net-ajax-fundamentals/controlling-visual-appearance/skin-registration%}) article.
 |`Telerik.Upload.AllowedCustomMetaDataTypes`|Enables you to whitelist custom file uploads metadata. For more information, refer to the [AsyncUpload Security - Custom Metadata]({%slug asyncupload-security%}#custom-metadata) article.
-|`Telerik.Upload.ConfigurationHashKey`|Lets you set an additional encryption key which the AsyncUpload and CloudUpload will use for sending their configuration to the client. For more information, refer to the [AsyncUpload Security]({%slug asyncupload-security %}) article.
+|`Telerik.Upload.ConfigurationHashKey`|Applies only to versions older than 2026.2.708, where it sets an additional key which the AsyncUpload, CloudUpload, and Editor dialogs use to verify the integrity of their configuration. As of 2026.2.708, this key is no longer read and you can remove it. For more information, refer to the [AsyncUpload Security]({%slug asyncupload-security %}#configurationhashkey) article.
 |`Telerik.Web.CaptchaImageStorageProviderTypeName`|Lets you set the Captcha custom caching provider for the entire application. For more information, refer to the [Caching Provider]({%slug captcha/functionality/caching-provider%}) article.
 |`Telerik.Web.CaptchaDenyAudioHandler`|Lets you disable requests to the built-in audio handler of Captcha. For more information, refer to the [Performance Optimization by Disabling Audio Handler]({%slug captcha/troubleshooting/optimize-application-performance-disable-audio%}) article.
 |`Telerik.Web.DisableAsyncUploadHandler`|Lets you disable requests to the built-in file upload handler of AsyncUpload. For more information, refer to the [AsyncUpload Security]({%slug asyncupload-security%}) article.
@@ -218,7 +219,6 @@ The following example demonstrates how to set all of the available `appSettings`
         <add key="CSApiKey" value="abcdefghjiklmnopqrstuvwxyz1234567890" />
         <add key="KeepOriginalOrderOfScriptDescriptorsDuringAjax" value="true" />
 		<add key="Telerik.AsyncUpload.ConfigurationEncryptionKey" value="YOUR-FIRST-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
-		<add key="Telerik.Upload.ConfigurationHashKey" value="YOUR-SECOND-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
         <add key="Telerik.Upload.AllowedCustomMetaDataTypes" value="Telerik.Web.UI.AsyncUploadConfiguration" />
         <add key="Telerik.AsyncUpload.TemporaryFolder" value="~/tempUploads" />
         <add key="Telerik.EnableEmbeddedBaseStylesheet" value="true" />

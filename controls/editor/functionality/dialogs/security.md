@@ -16,13 +16,13 @@ This article explains how to ensure information about the RadEditor configuratio
 
 Configuration information includes dialog settings and upload configuration.
 
-There are three `appSettings` keys you should add to your `web.config` to ensure information security with the dialogs:
+There are two `appSettings` keys you should add to your `web.config` to ensure information security with the dialogs:
 
 * set a custom `Telerik.Web.UI.DialogParametersEncryptionKey`.
 
 * set a custom `Telerik.AsyncUpload.ConfigurationEncryptionKey`
 
-* set a custom `Telerik.Upload.ConfigurationHashKey`
+>note In versions older than **2026.2.708**, also set a custom `Telerik.Upload.ConfigurationHashKey`. As of 2026.2.708, this key is no longer read. See [ConfigurationHashKey](#configurationhashkey).
 
 Additionally, you can use `Telerik.Web.UI.FileBrowserAllowedPaths` to enforce containment of the folders that the file browser dialogs (and `RadFileExplorer`) can access on the server—see the [FileBrowserAllowedPaths](#filebrowserallowedpaths) section below.
 
@@ -58,7 +58,9 @@ To provide secure encryption, we strongly advise that you set a custom encryptio
 
 ## ConfigurationHashKey
 
-The additional **Telerik.Upload.ConfigurationHashKey** key is used to hash the encrypted text. The value returned from the client is checked in the upload handler for integrity.
+>important The `Telerik.Upload.ConfigurationHashKey` key applies only to versions older than **2026.2.708**. As of 2026.2.708, it is no longer read, and you can remove it from the `web.config` without any effect on the behavior.
+
+In versions older than 2026.2.708, the additional **Telerik.Upload.ConfigurationHashKey** key is used to hash the encrypted text. The value returned from the client is checked in the upload handler for integrity.
 
 ````XML
 <appSettings>
