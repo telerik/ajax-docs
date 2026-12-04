@@ -16,19 +16,19 @@ This article explains how to ensure information about the RadEditor configuratio
 
 Configuration information includes dialog settings and upload configuration.
 
-There are two `appSettings` keys you should add to your `web.config` to ensure information security with the dialogs:
+For **2026.2.708 and later**, configure these `appSettings` keys as applicable:
 
 * set a custom `Telerik.Web.UI.DialogParametersEncryptionKey`.
 
 * set a custom `Telerik.AsyncUpload.ConfigurationEncryptionKey`
 
->note In versions older than **2026.2.708**, also set a custom `Telerik.Upload.ConfigurationHashKey`. As of 2026.2.708, this key is no longer read. See [ConfigurationHashKey](#configurationhashkey).
+For earlier releases, especially v2026.2.514 and earlier, follow the mitigation in the [CVE-2026-13188 advisory]({%slug kb-security-dialoghandler-parameters-tampering-cve-2026-13188%}) before adding, removing, or changing custom keys.
 
 Additionally, you can use `Telerik.Web.UI.FileBrowserAllowedPaths` to enforce containment of the folders that the file browser dialogs (and `RadFileExplorer`) can access on the server—see the [FileBrowserAllowedPaths](#filebrowserallowedpaths) section below.
 
->important As of **2026.2.708** (R2 2026 SP1), the custom key settings have been improved, since the control now encrypts the values with AES-GCM, which provides stronger protection than the machine key fallback. It is strongly recommended to upgrade to this version or newer. For more information, refer to the [Critical Security Bulletin - July 2026]({%slug kb-security-critical-rce-chain-bulletin-july-2026%}) article.
+>important The custom-key recommendations on this page apply to **2026.2.708 and later**. For earlier versions, especially v2026.2.514 and earlier, follow the mitigation in the [CVE-2026-13188 advisory]({%slug kb-security-dialoghandler-parameters-tampering-cve-2026-13188%}) before changing custom keys.
 >
->note If these keys are not set, the controls fall back to the .NET `MachineKey` for encryption and integrity. While this is functional, setting the keys explicitly on v2026.2.708+ is recommended because AES-GCM provides stronger protection. If you choose not to set the keys, ensure you have a strong, explicitly configured `<machineKey>` in web.config. You can [use the IIS MachineKey Validation Key generator to get them (make sure to avoid the ,IsolateApps portion)](images/generate-keys-iis.png).
+>note When the `machineKey` is used, configure identical explicit settings on every node in a web farm. You can [use the IIS MachineKey Validation Key generator to get the keys (make sure to avoid the ,IsolateApps portion)](images/generate-keys-iis.png).
 
 >tip To add a layer of security on the user actions from the file browser dialogs (such as Image Manager), follow the [RadFileExplorer Security](https://docs.telerik.com/devtools/aspnet-ajax/controls/fileexplorer/security) article. To attach to the `ItemCommand` event, you must use the `FileBrowser` and `MobileImageManager` dialogs as [external dialogs](https://docs.telerik.com/devtools/aspnet-ajax/controls/editor/functionality/dialogs/externaldialogspath-property) and add the file with the event handler and business logic to them. You can find an example in the [item-command-in-external-dialogs.zip](item-command-in-external-dialogs.zip) archive.
 
@@ -36,7 +36,7 @@ Additionally, you can use `Telerik.Web.UI.FileBrowserAllowedPaths` to enforce co
 
 ## DialogParametersEncryptionKey
 
-To provide secure encryption, we strongly advise that you set a custom encryption key for **Telerik.Web.UI.DialogParametersEncryptionKey**:
+For **2026.2.708 and later**, set a custom encryption key for **Telerik.Web.UI.DialogParametersEncryptionKey**:
 
 ````XML
 <appSettings>
@@ -46,7 +46,7 @@ To provide secure encryption, we strongly advise that you set a custom encryptio
 
 ## ConfigurationEncryptionKey
 
-To provide secure encryption, we strongly advise that you set a custom encryption key for **Telerik.AsyncUpload.ConfigurationEncryptionKey**:
+For **2026.2.708 and later**, set a custom encryption key for **Telerik.AsyncUpload.ConfigurationEncryptionKey**:
 
 ````XML
 <appSettings>
@@ -58,15 +58,7 @@ To provide secure encryption, we strongly advise that you set a custom encryptio
 
 ## ConfigurationHashKey
 
->important The `Telerik.Upload.ConfigurationHashKey` key applies only to versions older than **2026.2.708**. As of 2026.2.708, it is no longer read, and you can remove it from the `web.config` without any effect on the behavior.
-
-In versions older than 2026.2.708, the additional **Telerik.Upload.ConfigurationHashKey** key is used to hash the encrypted text. The value returned from the client is checked in the upload handler for integrity.
-
-````XML
-<appSettings>
-	<add key="Telerik.Upload.ConfigurationHashKey" value="YOUR-SECOND-UNIQUE-STRONG-RANDOM-VALUE-UNIQUE-TO-YOUR-APP&" />
-</appSettings>
-````
+`Telerik.Upload.ConfigurationHashKey` is no longer read in **2026.2.708 and later** and can be removed from `web.config`. For earlier releases, especially v2026.2.514 and earlier, follow the mitigation in the [CVE-2026-13188 advisory]({%slug kb-security-dialoghandler-parameters-tampering-cve-2026-13188%}) before changing custom keys.
 
 ## FileBrowserAllowedPaths
 
